@@ -1,0 +1,18 @@
+# Claude Code — 개인/머신별 로컬 설정 (팀 공유 금지)
+.claude/settings.local.json
+.codex/config.local.toml
+
+# colcon / ROS2 산출물
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 모델 가중치 (대용량)
+*.pt
+*.onnx
+*.engine

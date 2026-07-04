@@ -1,0 +1,9 @@
+# Repository-shared Codex baseline for tu-autonomous-driviing.
+# This file is versioned for the team, but Codex does not auto-load it.
+
+model = "gpt-5.4"
+
+# Machine-local overrides (e.g. per-project trust) go in config.local.toml (gitignored).
+
+[notice.model_migrations]
+"gpt-5.3-codex" = "gpt-5.4"

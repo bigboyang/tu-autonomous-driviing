@@ -1,0 +1,8 @@
+interface:
+  display_name: "Explore Plan Implement"
+  short_description: "Plan code changes before editing"
+  default_prompt: "Use $explore-plan-implement to explore, plan, and implement this code change with validation and rollback criteria."
+
+policy:
+  allow_implicit_invocation: true
+

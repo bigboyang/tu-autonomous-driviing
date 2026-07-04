@@ -1,0 +1,8 @@
+interface:
+  display_name: "PR Review Flow"
+  short_description: "Prepare PRs and handle reviews safely"
+  default_prompt: "Use $pr-review-flow to prepare this change for a PR, handle review comments, and revalidate the result."
+
+policy:
+  allow_implicit_invocation: true
+

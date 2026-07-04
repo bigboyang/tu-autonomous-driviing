@@ -1,0 +1,8 @@
+interface:
+  display_name: "Diff Review"
+  short_description: "Review Git diffs and draft commit messages"
+  default_prompt: "Use $diff-review to review my current Git diff before commit and draft a commit message."
+
+policy:
+  allow_implicit_invocation: true
+

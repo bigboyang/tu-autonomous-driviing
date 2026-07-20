@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="firebot">
+
+  <!-- ===================================================================
+       치수 정의
+       모든 임시값은 docs/urdf-requirements.md 의 "미정" 표와 연동된다.
+       CAD 확정 시 이 블록만 수정하면 된다.
+       =================================================================== -->
+  <xacro:property name="body_length" value="0.70"/>  <!-- x: 앞뒤 -->
+  <xacro:property name="body_width"  value="0.50"/>  <!-- y: 좌우 -->
+  <xacro:property name="body_height" value="0.30"/>  <!-- z: 위아래 -->
+
+  <material name="firebot_gray">
+    <color rgba="0.4 0.4 0.45 1.0"/>
+  </material>
+
+  <!-- ===================================================================
+       base_link — 로봇 본체
+       =================================================================== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+      <material name="firebot_gray"/>
+    </visual>
+  </link>
+
+</robot>

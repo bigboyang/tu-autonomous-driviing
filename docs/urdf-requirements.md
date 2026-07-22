@@ -71,9 +71,9 @@
 - [x] 3. `base_footprint` 추가, TF 트리 확인 *(2026-07-22, base_footprint→base_link z=0.15, check_urdf 통과)*
 - [x] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화) *(2026-07-22, 등가 바퀴 실린더 radius=0.10, track_wheel 매크로로 좌우 공통)*
 - [x] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트) *(2026-07-22, collision도 함께. 본체20+궤도5/5, box/cylinder_inertial 매크로로 수식 계산)*
-- [ ] 6. 센서 링크 4종(`lidar_link`/`camera_link`/`thermal_link`/`imu_link`) `fixed` 조인트로 부착 ← **다음 작업**
-      - [ ] 카메라 2종은 `*_optical_frame` 자식 링크까지 추가
-- [ ] 7. Gazebo 플러그인(`gazebo_ros2_control` 또는 `diff_drive`) 연결 → 시뮬 주행
+- [x] 6. 센서 링크 4종(`lidar_link`/`camera_link`/`thermal_link`/`imu_link`) `fixed` 조인트로 부착 *(2026-07-22, 위치·자세는 임시값·미정)*
+      - [x] 카메라 2종은 `*_optical_frame` 자식 링크까지 추가 *(REP-103, rpy=-90 0 -90 확인)*
+- [ ] 7. Gazebo 플러그인(`gazebo_ros2_control` 또는 `diff_drive`) 연결 → 시뮬 주행 ← **다음 작업**
 - [ ] 8. CAD 확정 후 임시 치수 일괄 교체 + 재검증
 
 각 단계 완료 기준: `check_urdf`로 파싱 통과 + RViz에서 형상/TF 확인.
@@ -113,10 +113,16 @@
 
 ```
 base_footprint            (순수 프레임, z=0 바닥 투영점 · TF 루트)
-└─ base_link  (fixed, z+0.15)          (0.7 × 0.5 × 0.3 박스, visual만)
+└─ base_link  (fixed, z+0.15)          (0.7 × 0.5 × 0.3 박스)
    ├─ left_track_link  (continuous, y+0.25, z-0.05)  (등가 바퀴 실린더 r0.10 × w0.15)
-   └─ right_track_link (continuous, y-0.25, z-0.05)
+   ├─ right_track_link (continuous, y-0.25, z-0.05)
+   ├─ lidar_link   (fixed, 본체 상단 중앙)      RPLIDAR C1
+   ├─ camera_link  (fixed, 앞면, pitch↓)  └─ camera_optical_frame   Logitech C920
+   ├─ thermal_link (fixed, 앞면 옆)        └─ thermal_optical_frame  MLX90640
+   └─ imu_link     (fixed, 본체 내부)
 ```
+> 센서 위치·자세는 전부 임시값(미정). 카메라 2종은 이미지 처리용 optical frame
+> (z전방·x우측·y하방, REP-103) 자식 링크를 별도로 둔다.
 
 각 링크에 `collision`·`inertial`이 채워졌다 (5단계 완료). 총 질량 30kg
 (본체 20 + 궤도 5/5), 관성은 box/cylinder_inertial 매크로가 치수·질량에서

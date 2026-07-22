@@ -48,15 +48,6 @@ def generate_launch_description():
             package='joint_state_publisher',
             executable='joint_state_publisher',
         ),
-        # 단일 링크(base_link) URDF는 TF가 비어 뷰어가 모델 놓을 프레임이 없다.
-        # 앵커용 world->base_link 정적 변환을 발행한다.
-        # (실제 주행에서 odom->base_link 등이 TF를 채우면 이 뷰어 전용 노드는 뺀다.)
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            arguments=['--frame-id', 'world', '--child-frame-id', 'base_link'],
-        ),
-
         # ===== 뷰어: viewer 인자로 택일 =====
         Node(
             package='foxglove_bridge',

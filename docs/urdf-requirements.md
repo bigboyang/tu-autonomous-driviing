@@ -67,9 +67,9 @@
 ## 3. 작업 단계
 
 - [x] 1. `firebot_description/urdf/firebot.urdf.xacro` — `base_link` 박스 하나만 *(2026-07-20)*
-- [x] 2. `display.launch.py` + RViz로 눈으로 확인 *(2026-07-20, RViz 육안 확인만 미완)*
-- [ ] 3. `base_footprint` 추가, TF 트리 확인 (`ros2 run tf2_tools view_frames`) ← **다음 작업**
-- [ ] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화)
+- [x] 2. `display.launch.py` + 육안 확인 *(2026-07-22, 원격이라 RViz 대신 Foxglove로 확인. viewer 인자로 rviz/foxglove 택일)*
+- [x] 3. `base_footprint` 추가, TF 트리 확인 *(2026-07-22, base_footprint→base_link z=0.15, check_urdf 통과)*
+- [ ] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화) ← **다음 작업**
 - [ ] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트)
 - [ ] 6. 센서 링크 4종(`lidar_link`/`camera_link`/`thermal_link`/`imu_link`) `fixed` 조인트로 부착
       - [ ] 카메라 2종은 `*_optical_frame` 자식 링크까지 추가
@@ -112,11 +112,13 @@
 ### 지금 URDF 구조
 
 ```
-base_link  (0.7 × 0.5 × 0.3 박스, visual만 있음)
+base_footprint            (순수 프레임, z=0 바닥 투영점 · TF 루트)
+└─ base_link  (fixed, z+0.15)  (0.7 × 0.5 × 0.3 박스, visual만 있음)
 ```
 
-`collision`·`inertial`은 의도적으로 비어 있다 (5단계 항목). 조인트는 아직 없어서
-`joint_state_publisher_gui`를 띄워도 슬라이더가 없는 빈 창이 뜨는 게 정상이다.
+`collision`·`inertial`은 의도적으로 비어 있다 (5단계 항목). non-fixed 조인트는 아직
+없어서 `joint_state_publisher`는 빈 `/joint_states`를 내는 게 정상이다.
+뷰어(Foxglove/rviz)의 고정 프레임은 `base_footprint`를 쓴다.
 
 ---
 

@@ -3,7 +3,7 @@ Panels:
     Name: Displays
 Visualization Manager:
   Global Options:
-    Fixed Frame: base_link
+    Fixed Frame: base_footprint
     Background Color: 48; 48; 48
   Displays:
     - Class: rviz_default_plugins/Grid

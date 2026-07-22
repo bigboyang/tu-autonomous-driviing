@@ -28,7 +28,7 @@ def generate_launch_description():
     robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
     return LaunchDescription([
-        DeclareLaunchArgument(
+        DeclareLaunchArgument(# 인자 선언: 디폴트값, 옵션, 설명
             'viewer',
             default_value='foxglove',
             choices=['foxglove', 'rviz', 'none'],

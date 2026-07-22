@@ -10,8 +10,18 @@
   <xacro:property name="body_width"  value="0.50"/>  <!-- y: 좌우 -->
   <xacro:property name="body_height" value="0.30"/>  <!-- z: 위아래 -->
 
+  <!-- 궤도 = 등가 바퀴(실린더)로 모델링. 설계결정: URDF에 연속 벨트 표현이 없어
+       각 궤도를 continuous 조인트의 등가 바퀴 하나로 대체(차동구동). -->
+  <xacro:property name="wheel_radius"     value="0.10"/>  <!-- 스프로킷 반경(=등가 바퀴 반경) -->
+  <xacro:property name="wheel_width"      value="0.15"/>  <!-- 궤도 폭(실린더 길이) -->
+  <xacro:property name="track_separation" value="0.50"/>  <!-- 좌우 궤도 중심 간 거리 -->
+
   <material name="firebot_gray">
     <color rgba="0.4 0.4 0.45 1.0"/>
+  </material>
+
+  <material name="firebot_track">
+    <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
 
   <!-- ===================================================================
@@ -40,5 +50,35 @@
       <material name="firebot_gray"/>
     </visual>
   </link>
+
+  <!-- ===================================================================
+       궤도(등가 바퀴) — 좌/우 공통 매크로
+       side:    링크/조인트 이름 접두사 (left | right)
+       reflect: y 방향 부호 (+1 좌 / -1 우)
+       =================================================================== -->
+  <xacro:macro name="track_wheel" params="side reflect">
+    <link name="${side}_track_link">
+      <visual>
+        <!-- 실린더 기본 축은 z라, 축을 y(바퀴 회전축)로 눕히려고 roll +90deg -->
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="firebot_track"/>
+      </visual>
+    </link>
+
+    <!-- base_link 기준 부착. z는 바퀴 축이 바닥에서 wheel_radius 높이에 오도록
+         (base_link 중심이 바닥에서 body_height/2 위이므로 그만큼 빼준다). -->
+    <joint name="${side}_track_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_track_link"/>
+      <origin xyz="0 ${reflect * track_separation / 2} ${wheel_radius - body_height / 2}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:track_wheel side="left"  reflect="1"/>
+  <xacro:track_wheel side="right" reflect="-1"/>
 
 </robot>

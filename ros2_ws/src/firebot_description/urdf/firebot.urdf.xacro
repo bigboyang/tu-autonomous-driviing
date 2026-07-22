@@ -16,6 +16,10 @@
   <xacro:property name="wheel_width"      value="0.15"/>  <!-- 궤도 폭(실린더 길이) -->
   <xacro:property name="track_separation" value="0.50"/>  <!-- 좌우 궤도 중심 간 거리 -->
 
+  <!-- 질량 배분(총 30kg): 본체 20 + 좌/우 궤도 각 5. 임시값, CAD/실측 시 교체. -->
+  <xacro:property name="body_mass"  value="20.0"/>
+  <xacro:property name="wheel_mass" value="5.0"/>
+
   <material name="firebot_gray">
     <color rgba="0.4 0.4 0.45 1.0"/>
   </material>
@@ -23,6 +27,33 @@
   <material name="firebot_track">
     <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
+
+  <!-- ===================================================================
+       관성 매크로 — 형상·질량에서 관성 텐서를 계산해 <inertial> 생성.
+       치수가 바뀌면 관성도 자동 갱신되도록 수식으로 둔다(하드코딩 X).
+       CoM은 링크 원점(형상 중심)으로 가정.
+       =================================================================== -->
+  <!-- 직육면체: x=길이 y=폭 z=높이 -->
+  <xacro:macro name="box_inertial" params="mass x y z">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (y*y + z*z) / 12.0}" ixy="0" ixz="0"
+               iyy="${mass * (x*x + z*z) / 12.0}" iyz="0"
+               izz="${mass * (x*x + y*y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- 실린더(회전축 = y): 등가 바퀴용. y축이 회전축이라 iyy가 (1/2)mr^2 -->
+  <xacro:macro name="cylinder_inertial_y" params="mass radius length">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (3*radius*radius + length*length) / 12.0}" ixy="0" ixz="0"
+               iyy="${mass * radius*radius / 2.0}" iyz="0"
+               izz="${mass * (3*radius*radius + length*length) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
 
   <!-- ===================================================================
        base_footprint — 바닥 투영점(z=0). REP-105 TF 트리의 앵커.
@@ -49,6 +80,13 @@
       </geometry>
       <material name="firebot_gray"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertial mass="${body_mass}" x="${body_length}" y="${body_width}" z="${body_height}"/>
   </link>
 
   <!-- ===================================================================
@@ -66,6 +104,13 @@
         </geometry>
         <material name="firebot_track"/>
       </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <xacro:cylinder_inertial_y mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     </link>
 
     <!-- base_link 기준 부착. z는 바퀴 축이 바닥에서 wheel_radius 높이에 오도록

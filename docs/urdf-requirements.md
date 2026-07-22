@@ -70,8 +70,8 @@
 - [x] 2. `display.launch.py` + 육안 확인 *(2026-07-22, 원격이라 RViz 대신 Foxglove로 확인. viewer 인자로 rviz/foxglove 택일)*
 - [x] 3. `base_footprint` 추가, TF 트리 확인 *(2026-07-22, base_footprint→base_link z=0.15, check_urdf 통과)*
 - [x] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화) *(2026-07-22, 등가 바퀴 실린더 radius=0.10, track_wheel 매크로로 좌우 공통)*
-- [ ] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트) ← **다음 작업**
-- [ ] 6. 센서 링크 4종(`lidar_link`/`camera_link`/`thermal_link`/`imu_link`) `fixed` 조인트로 부착
+- [x] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트) *(2026-07-22, collision도 함께. 본체20+궤도5/5, box/cylinder_inertial 매크로로 수식 계산)*
+- [ ] 6. 센서 링크 4종(`lidar_link`/`camera_link`/`thermal_link`/`imu_link`) `fixed` 조인트로 부착 ← **다음 작업**
       - [ ] 카메라 2종은 `*_optical_frame` 자식 링크까지 추가
 - [ ] 7. Gazebo 플러그인(`gazebo_ros2_control` 또는 `diff_drive`) 연결 → 시뮬 주행
 - [ ] 8. CAD 확정 후 임시 치수 일괄 교체 + 재검증
@@ -118,9 +118,11 @@ base_footprint            (순수 프레임, z=0 바닥 투영점 · TF 루트)
    └─ right_track_link (continuous, y-0.25, z-0.05)
 ```
 
-`collision`·`inertial`은 의도적으로 비어 있다 (5단계 항목). 궤도가 `continuous`
-조인트라 이제 `/joint_states`에 `left/right_track_joint`가 실려 나오고,
-`/tf`에 바퀴 변환이 동적으로 발행된다. 뷰어의 고정 프레임은 `base_footprint`를 쓴다.
+각 링크에 `collision`·`inertial`이 채워졌다 (5단계 완료). 총 질량 30kg
+(본체 20 + 궤도 5/5), 관성은 box/cylinder_inertial 매크로가 치수·질량에서
+수식으로 계산한다. 궤도가 `continuous` 조인트라 `/joint_states`에
+`left/right_track_joint`가 나오고 `/tf`에 바퀴 변환이 동적 발행된다.
+뷰어의 고정 프레임은 `base_footprint`를 쓴다.
 
 ---
 

@@ -72,7 +72,7 @@
 |---|---|---|---|
 | 1 | 2026-07-20 | 기구 CAD 미확정 → URDF 치수 전부 임시값. CAD 나오면 일괄 교체 필요 | 🟡 열림 |
 | 2 | 2026-07-20 | 궤도 로봇의 스키드 스티어는 제자리 회전 시 미끄러짐이 커서 오도메트리 오차가 큼. 시뮬-실차 차이 검증 필요 | 🟡 열림 |
-| 3 | 2026-07-24 | `build/`·`install/`에 옛 레이아웃의 유령 패키지(`lidar`, `rgb_camera`)가 남아 gzserver `GazeboRosPaths` 스캔을 깨뜨림 → `ros2 launch ... gazebo` 실패. 임시로 AMENT_PREFIX_PATH 격리해 검증. **조치: `rm -rf build install log && colcon build`로 정리 필요** | 🟡 열림 |
+| 3 | 2026-07-24 | `build/`·`install/`에 옛 레이아웃의 유령 패키지(`lidar`, `rgb_camera`)가 남아 gzserver `GazeboRosPaths` 스캔을 깨뜨림 → `ros2 launch ... gazebo` 실패. `rm -rf build install log && colcon build`로 정리 완료, 정상 소싱으로 재현 안 됨 확인 | 🟢 닫힘 |
 
 ---
 

@@ -59,7 +59,7 @@
 - [0] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화)
 - [0] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트)
 - [0] 6. 센서 링크(LiDAR/카메라/IMU) `fixed` 조인트로 부착
-- [ ] 7. Gazebo 플러그인(`gazebo_ros2_control` 또는 `diff_drive`) 연결 → 시뮬 주행
+- [0] 7. Gazebo 플러그인(`diff_drive`) 연결 → 시뮬 주행. 헤드리스 검증: `/cmd_vel`(0.3 m/s, 4s)로 `/odom` x 0→1.22 m, `odom→base_footprint` TF 발행 확인
 - [ ] 8. CAD 확정 후 임시 치수 일괄 교체 + 재검증
 
 각 단계 완료 기준: `check_urdf`로 파싱 통과 + RViz에서 형상/TF 확인.
@@ -72,6 +72,7 @@
 |---|---|---|---|
 | 1 | 2026-07-20 | 기구 CAD 미확정 → URDF 치수 전부 임시값. CAD 나오면 일괄 교체 필요 | 🟡 열림 |
 | 2 | 2026-07-20 | 궤도 로봇의 스키드 스티어는 제자리 회전 시 미끄러짐이 커서 오도메트리 오차가 큼. 시뮬-실차 차이 검증 필요 | 🟡 열림 |
+| 3 | 2026-07-24 | `build/`·`install/`에 옛 레이아웃의 유령 패키지(`lidar`, `rgb_camera`)가 남아 gzserver `GazeboRosPaths` 스캔을 깨뜨림 → `ros2 launch ... gazebo` 실패. 임시로 AMENT_PREFIX_PATH 격리해 검증. **조치: `rm -rf build install log && colcon build`로 정리 필요** | 🟡 열림 |
 
 ---
 

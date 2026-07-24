@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- ===================================================================
+       Gazebo Classic 전용 태그. rviz/Foxglove는 <gazebo>를 무시하므로
+       메인 xacro에서 항상 include 해도 시각화에 영향 없다.
+       메인의 property(track_separation, wheel_radius 등)를 그대로 쓴다.
+       =================================================================== -->
+
+  <!-- 마찰(mu): 본체 밑면이 바닥에 닿는 구조라(3단계), 본체는 미끄러지게 mu=0,
+       접지·구동은 바퀴만 담당하도록 바퀴에 마찰을 준다. -->
+  <gazebo reference="base_link">
+    <material>Gazebo/Grey</material>
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <xacro:macro name="wheel_friction" params="link">
+    <gazebo reference="${link}">
+      <material>Gazebo/Black</material>
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel_friction link="left_track_link"/>
+  <xacro:wheel_friction link="right_track_link"/>
+
+  <!-- 차동구동 플러그인: /cmd_vel 구독 → 좌우 바퀴 구동,
+       /odom 발행 + odom->base_footprint TF 발행(REP-105 체인 완성). -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>/</namespace>
+      </ros>
+      <left_joint>left_track_joint</left_joint>
+      <right_joint>right_track_joint</right_joint>
+      <wheel_separation>${track_separation}</wheel_separation>
+      <wheel_diameter>${2 * wheel_radius}</wheel_diameter>
+      <max_wheel_torque>50.0</max_wheel_torque>
+      <max_wheel_acceleration>2.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+
+  <!-- 조인트 상태 발행: gazebo의 실제 바퀴 각도를 /joint_states로 내보내
+       robot_state_publisher가 바퀴 TF를 계산(뷰어에서 바퀴가 도는 게 보임). -->
+  <gazebo>
+    <plugin name="joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+      <ros>
+        <namespace>/</namespace>
+      </ros>
+      <update_rate>30</update_rate>
+      <joint_name>left_track_joint</joint_name>
+      <joint_name>right_track_joint</joint_name>
+    </plugin>
+  </gazebo>
+</robot>

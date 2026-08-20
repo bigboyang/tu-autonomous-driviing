@@ -9,12 +9,24 @@
 """
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    SetEnvironmentVariable,
+)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import (
+    Command,
+    EnvironmentVariable,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+)
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+
+# Gazebo Classic 11의 기본 리소스 경로(OGRE media/materials가 여기 있다).
+GAZEBO_MEDIA_PATH = '/usr/share/gazebo-11'
 
 
 def generate_launch_description():
@@ -25,6 +37,19 @@ def generate_launch_description():
     robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
 
     gui = LaunchConfiguration('gui')
+
+    # gazebo_ros의 GazeboRosPaths가 ament 인덱스를 훑어 GAZEBO_RESOURCE_PATH를
+    # 만드는데, 기본값(/usr/share/gazebo-11)에 덧붙이지 않고 통째로 덮어쓴다.
+    # 그러면 OGRE가 media/materials를 못 찾아 렌더링 엔진이 죽고,
+    # 카메라 센서가 에러 없이 조용히 사라진다(라이다는 레이캐스팅이라 멀쩡).
+    # 기본 경로를 앞에 다시 붙여 준다. 이슈 #3과 같은 GazeboRosPaths 문제.
+    gazebo_resource_path = SetEnvironmentVariable(
+        name='GAZEBO_RESOURCE_PATH',
+        value=[
+            GAZEBO_MEDIA_PATH, ':',
+            EnvironmentVariable('GAZEBO_RESOURCE_PATH', default_value=''),
+        ],
+    )
 
     # gazebo_ros의 gazebo.launch.py(gzserver + 선택적 gzclient)를 포함.
     gazebo = IncludeLaunchDescription(
@@ -54,6 +79,7 @@ def generate_launch_description():
             'gui', default_value='false',
             description='Gazebo GUI(gzclient) 사용 여부. 원격/헤드리스면 false.',
         ),
+        gazebo_resource_path,  # gazebo include보다 먼저 — gzserver 기동 전에 걸어야 한다
         gazebo,
         robot_state_publisher,
         spawn_entity,

@@ -59,4 +59,129 @@
       <joint_name>right_track_joint</joint_name>
     </plugin>
   </gazebo>
+
+  <!-- ===================================================================
+       센서 플러그인 — URDF의 센서 링크에 실제 Gazebo 센서를 물려
+       시뮬에서 /scan, /camera/image_raw, /imu 가 발행되게 한다.
+       링크 형상(주황 박스)만으로는 토픽이 나오지 않는다.
+       스펙 수치는 실물 후보 모델 기준의 임시값 — 실측 시 교체.
+       =================================================================== -->
+
+  <!-- 2D LiDAR (RPLIDAR C1 기준): 360도, 0.05~12m, 10Hz.
+       samples=360 은 1도 분해능. 실물은 초당 5000샘플이라 더 촘촘하지만
+       SLAM 검증에는 1도면 충분하고 시뮬 부하가 낮다.
+       frame_name 을 lidar_link 로 박아야 /scan 이 TF 트리와 맞물린다. -->
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Orange</material>
+    <sensor name="lidar" type="ray">
+      <always_on>true</always_on>
+      <update_rate>10.0</update_rate>
+      <visualize>false</visualize>  <!-- GUI에서 광선 렌더 끔(헤드리스 기본) -->
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1.0</resolution>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.05</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <!-- 실물 라이다의 거리 노이즈를 흉내낸다. 노이즈 0으로 두면
+             시뮬에서만 동작하는 SLAM 파라미터를 튜닝하게 된다. -->
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="lidar_controller" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- RGB 카메라 (Logitech C920 기준): 640x480 @30fps, 수평 FOV 70.42도.
+       해상도는 YOLO 추론 부하를 고려해 실물 최대(1920x1080)보다 낮춘 값.
+       frame_name 은 camera_link 가 아니라 camera_optical_frame —
+       이미지 좌표계(z전방)와 맞춰야 탐지 결과가 90도 돌아가지 않는다. -->
+  <gazebo reference="camera_link">
+    <material>Gazebo/Orange</material>
+    <sensor name="camera" type="camera">
+      <always_on>true</always_on>
+      <update_rate>30.0</update_rate>
+      <visualize>false</visualize>
+      <camera name="rgb">
+        <horizontal_fov>${70.42 * pi / 180}</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>50.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/</namespace>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>camera_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU (imu_link): 자세·각속도. firebot_localization에서 오도메트리와 융합할 때 쓴다.
+       스키드 스티어는 제자리 회전 시 미끄러져 휠 오도메트리 yaw가 크게 틀어지므로(이슈 #2)
+       IMU yaw 융합이 사실상 필수다.
+       always_on + update_rate 100Hz는 EKF 입력으로 흔히 쓰는 값.
+       노이즈는 소비자급 MEMS IMU 수준의 임시값 — 실물 데이터시트로 교체할 것. -->
+  <gazebo reference="imu_link">
+    <material>Gazebo/Orange</material>
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100.0</update_rate>
+      <visualize>false</visualize>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="imu_controller" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=imu</remapping>
+        </ros>
+        <frame_name>imu_link</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- 열화상(MLX90640)은 Gazebo Classic에 대응 센서 타입이 없다.
+       thermal_link 는 위치/TF 자리만 유지하고 시뮬 데이터는 발행하지 않는다.
+       필요해지면 camera 센서로 대체 근사하거나 실차에서만 검증한다. -->
 </robot>

@@ -59,6 +59,8 @@
 - [0] 4. 좌/우 궤도 링크 + `continuous` 조인트 (xacro 매크로로 좌우 공통화)
 - [0] 5. `inertial` 채우기 (30kg 배분, 박스 관성 모멘트)
 - [0] 6. 센서 링크(LiDAR/카메라/IMU) `fixed` 조인트로 부착
+- [0] 6.5. 센서 Gazebo 플러그인 연결(ray/camera/imu) → `/scan`·`/camera/image_raw`·`/imu` 발행.
+  열화상은 Gazebo Classic에 대응 센서 타입이 없어 제외(TF 자리만 유지)
 - [0] 7. Gazebo 플러그인(`diff_drive`) 연결 → 시뮬 주행. 헤드리스 검증: `/cmd_vel`(0.3 m/s, 4s)로 `/odom` x 0→1.22 m, `odom→base_footprint` TF 발행 확인
 - [ ] 8. CAD 확정 후 임시 치수 일괄 교체 + 재검증
 
@@ -73,6 +75,7 @@
 | 1 | 2026-07-20 | 기구 CAD 미확정 → URDF 치수 전부 임시값. CAD 나오면 일괄 교체 필요 | 🟡 열림 |
 | 2 | 2026-07-20 | 궤도 로봇의 스키드 스티어는 제자리 회전 시 미끄러짐이 커서 오도메트리 오차가 큼. 시뮬-실차 차이 검증 필요 | 🟡 열림 |
 | 3 | 2026-07-24 | `build/`·`install/`에 옛 레이아웃의 유령 패키지(`lidar`, `rgb_camera`)가 남아 gzserver `GazeboRosPaths` 스캔을 깨뜨림 → `ros2 launch ... gazebo` 실패. `rm -rf build install log && colcon build`로 정리 완료, 정상 소싱으로 재현 안 됨 확인 | 🟢 닫힘 |
+| 4 | 2026-08-20 | `gazebo_ros`의 `GazeboRosPaths`가 `GAZEBO_RESOURCE_PATH`를 기본값(`/usr/share/gazebo-11`)에 덧붙이지 않고 **덮어씀**. ament 인덱스에 잡히는 무관한 서드파티 패키지(`gazebo_planar_move_plugin`) 하나가 기본 경로를 밀어내면 OGRE가 `media/materials`를 못 찾아 렌더링이 죽고 **카메라 센서만 에러 없이 사라진다**(라이다는 레이캐스팅이라 멀쩡해 원인 파악이 어렵다). `gazebo.launch.py`에 `SetEnvironmentVariable`로 기본 경로를 다시 붙여 우회함 — 단 `gazebo` include보다 **먼저** 배치해야 한다. 이슈 #3과 같은 `GazeboRosPaths` 계열 함정이며, 새 gazebo 런치 파일을 추가하면 그 파일에서 재발한다 | 🟡 열림 |
 
 ---
 
